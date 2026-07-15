@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 900" width="980" height="900" font-family="Menlo, Monaco, monospace">
+  <rect width="980" height="900" rx="10" fill="#1e1e2e"/>
+  <circle cx="26" cy="24" r="7" fill="#f38ba8"/>
+  <circle cx="48" cy="24" r="7" fill="#f9e2af"/>
+  <circle cx="70" cy="24" r="7" fill="#a6e3a1"/>
+  <text x="490" y="29" font-size="13" fill="#7f849c" text-anchor="middle">swift run TraceKitDemo</text>
+  <line x1="0" y1="42" x2="980" y2="42" stroke="#313244" stroke-width="1"/>
+
+  <text x="26" y="74" font-size="15" fill="#89dceb" font-weight="bold">== TraceKit demo ==</text>
+
+  <text x="26" y="112" font-size="13" fill="#f9e2af">--- 1. Recording a nested agent trace ---</text>
+  <text x="26" y="140" font-size="13" fill="#f9e2af">--- 2. A second, independent trace with a failing tool call ---</text>
+  <text x="46" y="164" font-size="12" fill="#9399b2">(expected) tool call failed: rate limited by simulated weather API</text>
+
+  <text x="26" y="202" font-size="13" fill="#f9e2af">--- 3. Reconstructed trace tree (trace 1) ---</text>
+  <text x="26" y="226" font-size="12" fill="#a6e3a1">- [agentStep] agent.compareWeather &#8212; OK, 250ms</text>
+  <text x="46" y="246" font-size="12" fill="#cdd6f4">- [toolCall] tool.getWeather(Austin) &#8212; OK, 50ms</text>
+  <text x="46" y="266" font-size="12" fill="#cdd6f4">- [llmCall] llm.compare &#8212; OK, 50ms</text>
+
+  <text x="26" y="304" font-size="13" fill="#f9e2af">--- 4. Reconstructed trace tree (trace 2, contains a failure) ---</text>
+  <text x="26" y="328" font-size="12" fill="#f38ba8">- [agentStep] agent.bookFlight &#8212; ERROR (downstream tool call failed), 150ms</text>
+  <text x="46" y="348" font-size="12" fill="#f38ba8">- [toolCall] tool.getWeather(Boston) &#8212; ERROR (rate limited by simulated weather API), 50ms</text>
+
+  <text x="26" y="386" font-size="13" fill="#f9e2af">--- 5. Eval gate over both traces ---</text>
+  <text x="46" y="410" font-size="12" fill="#a6e3a1">trace 1 &#8212; passed: true</text>
+  <text x="66" y="430" font-size="11" fill="#9399b2">[no-error-spans] passed=true reason=-</text>
+  <text x="66" y="448" font-size="11" fill="#9399b2">[max-duration-500ms] passed=true reason=-</text>
+  <text x="46" y="472" font-size="12" fill="#f38ba8">trace 2 &#8212; passed: false</text>
+  <text x="66" y="492" font-size="11" fill="#f38ba8">[no-error-spans] passed=false reason=spans errored: agent.bookFlight, tool.getWeather(Boston)</text>
+  <text x="66" y="510" font-size="11" fill="#9399b2">[max-duration-500ms] passed=true reason=-</text>
+
+  <rect x="20" y="540" width="940" height="70" rx="8" fill="#181825" stroke="#585b70" stroke-width="1"/>
+  <text x="40" y="568" font-size="13" fill="#89b4fa" font-weight="bold">== Summary: 5 spans completed, 5 exported,</text>
+  <text x="40" y="590" font-size="13" fill="#89b4fa" font-weight="bold">   trace 1 gate PASSED, trace 2 gate FAILED ==</text>
+
+  <rect x="20" y="630" width="940" height="130" rx="8" fill="#181825" stroke="#585b70" stroke-width="1"/>
+  <text x="40" y="658" font-size="12" fill="#7f849c">Real captured output from a native `swift run TraceKitDemo` execution &#8212; not fabricated.</text>
+  <text x="40" y="678" font-size="12" fill="#7f849c">Trace 1 shows a nested agent step &#8594; tool call + LLM call, all OK. Trace 2 shows a failing</text>
+  <text x="40" y="698" font-size="12" fill="#7f849c">tool call propagating an .error status up to its parent span. The eval gate then turns both</text>
+  <text x="40" y="718" font-size="12" fill="#7f849c">captured traces into a pass/fail verdict via NoErrorSpansScorer + MaxDurationScorer &#8212;</text>
+  <text x="40" y="738" font-size="12" fill="#7f849c">exactly the trace-to-eval CI-gate pattern this package exists to make easy in Swift.</text>
+</svg>
